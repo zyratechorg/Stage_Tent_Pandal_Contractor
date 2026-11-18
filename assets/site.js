@@ -1,61 +1,317 @@
-const path=location.pathname.split('/').pop()||'index.html';
-const nav=[['Home','index.html'],['Premium','home-2.html'],['Event Setups','setups.html'],['Mandap & Decor','mandaps.html'],['Capacity Calculator','capacity-calculator.html'],['Contact','contact.html']];
-const img='assets/event-showcase.png';
-const logo='assets/Purple and Gold Gala Structures Logo.png';
-const photo=(id,w=900)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
-const photos={mandap:photo('photo-1519741497674-611481863552'),expo:photo('photo-1492684223066-81342ee5ff30'),stage:photo('photo-1501386761578-eac5c94b800a'),tent:photo('photo-1519167758481-83f550bb49b3'),lighting:photo('photo-1506157786151-b8491531f063'),drape:photo('photo-1511795409834-ef04bbd61622')};
-const pageTitle={'index.html':'Where every celebration finds its grandest stage.','home-2.html':'Large-scale event spaces, engineered to make an impact.','setups.html':'The right structure for every kind of gathering.','mandaps.html':'A beautiful centrepiece for the moments that matter.','capacity-calculator.html':'Plan your event space with a practical first estimate.','contact.html':'Tell us what you are planning. We will help shape the setup.'};
-const svg=(body,size=16,fill=false)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" ${fill?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"'}>${body}</svg>`;
-const icons={
-  ig:svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/>',16),
-  fb:svg('<path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>',16,true),
-  yt:svg('<path d="M21.8 8a2.75 2.75 0 0 0-1.94-1.94C18.15 5.6 12 5.6 12 5.6s-6.15 0-7.86.46A2.75 2.75 0 0 0 2.2 8 28.7 28.7 0 0 0 1.75 12c0 1.36.15 2.7.45 4a2.75 2.75 0 0 0 1.94 1.94c1.71.46 7.86.46 7.86.46s6.15 0 7.86-.46a2.75 2.75 0 0 0 1.94-1.94c.3-1.3.45-2.64.45-4s-.15-2.7-.45-4zM10 15V9l5.2 3L10 15z"/>',16,true),
-  li:svg('<path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/>',16,true),
-  sun:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>',18),
-  moon:svg('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',18),
-  menu:svg('<path d="M4 6h16M4 12h16M4 18h16"/>',18),
-  tent:svg('<path d="M3 20h18M5 20l7-14 7 14M12 6V3M9.5 20l2.5-5 2.5 5"/>',22),
-  stage:svg('<rect x="3" y="8" width="18" height="7" rx="1.5"/><path d="M6 15v5M18 15v5M7 8V5h10v3"/>',22),
-  light:svg('<path d="M12 3v3m-6 1 2 2m10-2-2 2M7 13h10l2 7H5l2-7z"/>',22),
-  power:svg('<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',22),
-  up:svg('<path d="m18 15-6-6-6 6"/>',16)
+const root = document.documentElement;
+
+const themeIcons = {
+  sun: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
 };
-function brandLogo(){return `<a class="brand" href="index.html" aria-label="Gala Structures home"><img class="brand-logo" src="${logo}" alt="Gala Structures" width="2172" height="724"></a>`}
-function header(){return `<div class="topline"></div><header class="header"><div class="wrap nav">${brandLogo()}<nav class="links">${nav.map(([n,u])=>`<a class="${path===u?'active':''}" href="${u}">${n}</a>`).join('')}</nav><div class="navtools"><button class="icon-btn" id="theme" aria-label="Toggle light and dark theme">${icons.sun}</button><button class="icon-btn" id="direction" aria-label="Toggle text direction">RTL</button><a class="btn btn-primary" href="contact.html">Get Instant Quote</a><button class="icon-btn menu-btn" id="menu" aria-label="Open menu">${icons.menu}</button></div></div><nav class="mobile-nav" id="mobile">${nav.map(([n,u])=>`<a href="${u}">${n}</a>`).join('')}<a href="contact.html">Get Instant Quote</a></nav></header>`}
-function footer(){return `<footer class="footer"><div class="wrap"><div class="footer-grid"><div>${brandLogo()}<p style="margin-top:20px;max-width:280px">Thoughtful event structures, considered details and dependable production support for celebrations and large gatherings.</p><div class="socials"><a href="#" aria-label="Instagram">${icons.ig}</a><a href="#" aria-label="Facebook">${icons.fb}</a><a href="#" aria-label="YouTube">${icons.yt}</a><a href="#" aria-label="LinkedIn">${icons.li}</a></div></div><div><h3>Explore</h3><div class="footer-links"><a href="setups.html">Event setups</a><a href="mandaps.html">Mandap & decor</a><a href="home-2.html">German hangars</a><a href="capacity-calculator.html">Capacity calculator</a></div></div><div><h3>Plan an event</h3><div class="footer-links"><a href="contact.html">Request a quote</a><a href="contact.html#visit">Request a site visit</a><a href="contact.html#checklist">Planning checklist</a><a href="contact.html">Contact the team</a></div></div><div><h3>Occasional notes, useful ideas</h3><p>Get event-planning pointers and project updates in your inbox.</p><form class="newsletter" id="newsletter"><input type="email" placeholder="Your email address" required aria-label="Email address"><button class="btn-primary" type="submit">Join</button></form><small id="newsmsg"></small></div></div><div class="foot-bottom"><span>© <span id="year"></span> Gala Structures. All rights reserved.</span><span>Designed for memorable gatherings · Safety-led planning</span></div></div></footer><button class="back-top" id="backTop" type="button" aria-label="Back to top">${icons.up}<span>Top</span></button><div class="toast" id="toast"></div>`}
-function heroMeta(eyebrow,title,lead,ctas=[],tags=[]){const btns=ctas.slice(0,2).map(([label,href,cls='btn-primary'])=>`<a class="btn ${cls}" href="${href}">${label}</a>`).join('');const pills=tags.slice(0,3).map(t=>`<span class="hero-tag">${t}</span>`).join('');return `<div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="lead">${lead}</p>${btns?`<div class="actions">${btns}</div>`:''}${pills?`<div class="hero-tags">${pills}</div>`:''}`}
-const envSpaces={
-  lawns:{title:'Lawns & garden estates',desc:'Levelled sub-flooring platforms protect turf while concealing cabling, anchors and perimeter drainage.',items:[['Anchoring','Weighted ballast blocks or ground stakes based on venue rules'],['Flooring','Raised wooden decking with carpeted or vinyl finish'],['Cover','Clear-span canopies or traditional draped tents']]},
-  grounds:{title:'Open exhibition grounds',desc:'Wide modular bays with unobstructed spans allow booth grids, heavy exhibits and visitor aisles to flow.',items:[['Anchoring','Ballast-anchored aluminum base plates for zero ground damage'],['Flooring','Heavy-duty interlocking expo tiles with cable ramps'],['Cover','High-eave German hangars with side-wall bays']]},
-  courtyards:{title:'Heritage courtyards & rooftops',desc:'Non-invasive frameworks engineered around existing stonework, heritage walls and tighter load-in corridors.',items:[['Anchoring','Rubber-padded ballast frames without drilling'],['Flooring','Low-profile modular panels around existing paving'],['Cover','Custom-fit canopy spans and open-sky lighting trusses']]},
-  arenas:{title:'Stadiums & concert fields',desc:'High-load truss towers, FOH mix risers and backstage production compounds coordinated for live audiences.',items:[['Anchoring','Engineered outriggers and wind-braced ballast towers'],['Flooring','Turf protection mats and heavy staging decks'],['Cover','Hydraulic concert roofs and acoustic side wings']]}
+
+const envSpaces = {
+  lawns: {
+    title: "Lawns & garden estates",
+    desc: "Levelled sub-flooring platforms protect turf while concealing cabling, anchors and perimeter drainage.",
+    items: [
+      [
+        "Anchoring",
+        "Weighted ballast blocks or ground stakes based on venue rules",
+      ],
+      ["Flooring", "Raised wooden decking with carpeted or vinyl finish"],
+      ["Cover", "Clear-span canopies or traditional draped tents"],
+    ],
+  },
+  grounds: {
+    title: "Open exhibition grounds",
+    desc: "Wide modular bays with unobstructed spans allow booth grids, heavy exhibits and visitor aisles to flow.",
+    items: [
+      [
+        "Anchoring",
+        "Ballast-anchored aluminum base plates for zero ground damage",
+      ],
+      ["Flooring", "Heavy-duty interlocking expo tiles with cable ramps"],
+      ["Cover", "High-eave German hangars with side-wall bays"],
+    ],
+  },
+  courtyards: {
+    title: "Heritage courtyards & rooftops",
+    desc: "Non-invasive frameworks engineered around existing stonework, heritage walls and tighter load-in corridors.",
+    items: [
+      ["Anchoring", "Rubber-padded ballast frames without drilling"],
+      ["Flooring", "Low-profile modular panels around existing paving"],
+      ["Cover", "Custom-fit canopy spans and open-sky lighting trusses"],
+    ],
+  },
+  arenas: {
+    title: "Stadiums & concert fields",
+    desc: "High-load truss towers, FOH mix risers and backstage production compounds coordinated for live audiences.",
+    items: [
+      ["Anchoring", "Engineered outriggers and wind-braced ballast towers"],
+      ["Flooring", "Turf protection mats and heavy staging decks"],
+      ["Cover", "Hydraulic concert roofs and acoustic side wings"],
+    ],
+  },
 };
-function home(){return `<main><section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">EVENTS, ELEVATED</div><h1>Make room for <em>remarkable</em> moments.</h1><p class="lead">From intimate wedding mandaps to expansive event pavilions, we bring structure, atmosphere and thoughtful production together under one roof.</p><div class="actions"><a class="btn btn-primary" href="contact.html">Get Instant Quote</a><a class="btn btn-ghost" href="setups.html">Explore our setups</a></div><div class="hero-note"><span>✦ <b>Weddings & celebrations</b></span><span>✦ <b>Expos & corporate events</b></span><span>✦ <b>Stages & structures</b></span></div></div><div class="hero-visual"><img src="${img}" alt="Luxury wedding mandap, exhibition pavilion and concert stage showcase"><div class="visual-tag"><strong>One partner.</strong><small>From the first site visit to the final detail.</small></div></div></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">WHAT WE CREATE</div><h2>Built around your event.</h2></div><p>Choose a setup that fits your audience, venue and occasion. Every project begins with the practical details and grows into an experience.</p></div><div class="grid grid-3"><article class="card"><img class="card-img" src="${photos.mandap}" alt="Wedding mandap"><div class="card-pad"><span class="number">01 / CELEBRATIONS</span><h3>Wedding mandaps</h3><p>Floral, contemporary and traditional focal points designed around your ceremony and venue.</p></div></article><article class="card"><img class="card-img" src="${photos.expo}" alt="Event exhibition"><div class="card-pad"><span class="number">02 / BUSINESS</span><h3>Exhibition structures</h3><p>Flexible covered spaces for expos, launches, conferences and public gatherings.</p></div></article><article class="card"><img class="card-img" src="${photos.stage}" alt="Concert stage"><div class="card-pad"><span class="number">03 / LIVE EVENTS</span><h3>Stages & production</h3><p>Stage platforms, trussing, lighting positions and supporting event infrastructure.</p></div></article></div></div></section><section class="section band"><div class="wrap band-inner"><div><div class="eyebrow">SPACE WITHOUT LIMITS</div><h2>Need a clear-span space for a bigger brief?</h2><p class="muted">Explore modular German hangars and large-format event structures for exhibitions, summits and concerts.</p></div><a class="btn btn-primary" href="home-2.html">Discover premium structures</a></div></section><section class="section"><div class="wrap split"><img src="${photos.tent}" alt="Elegant event tent with warm lighting"><div><div class="eyebrow">A THOUGHTFUL PROCESS</div><h2>From venue dimensions to opening night.</h2><p class="lead">A smooth event build starts with a clear plan. We work through the event brief, site conditions, guest count and setup requirements before preparing a considered proposal.</p><div class="list"><div><span class="check">✦</span><span><b>Understand the brief</b><br>Event type, date, venue, guest count and atmosphere.</span></div><div><span class="check">✦</span><span><b>Plan the space</b><br>Layout, structure, access, services and production needs.</span></div><div><span class="check">✦</span><span><b>Coordinate the build</b><br>Setup schedule, site coordination and dismantling plan.</span></div></div><a class="btn btn-ghost" href="contact.html">Plan a site visit</a></div></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">THE DETAILS MATTER</div><h2>One coordinated event setup.</h2></div><p>Bring the essential elements together through a single planning conversation.</p></div><div class="grid grid-4">${[[icons.tent,'Structures & coverings','Tent systems, hangars and weather-conscious coverings.'],[icons.stage,'Stage & flooring','Platforms, access steps and event flooring options.'],[icons.light,'Lighting & trussing','Planning for lighting positions and production rigging.'],[icons.power,'Power & cooling','Discuss generator, electrical and cooling requirements.']].map(x=>`<div class="card card-pad"><div class="feature-icon">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">VENUE ENVIRONMENTS</div><h2>Tailored for every ground condition.</h2></div><p>Select a venue setting to see how anchoring, flooring and structure choices adapt on site.</p></div><div class="env-shell"><div class="env-tabs" role="tablist">${[['lawns','Lawns & gardens'],['grounds','Exhibition grounds'],['courtyards','Courtyards & rooftops'],['arenas','Stadiums & arenas']].map(([k,lbl],i)=>`<button class="env-tab${i===0?' active':''}" type="button" data-env="${k}">${lbl}</button>`).join('')}</div><div class="env-panel" id="envPanel"></div></div></div></section><section class="section"><div class="wrap quote"><div class="eyebrow">LET'S START WITH YOUR BRIEF</div><h2>Tell us the date, place and scale.</h2><p>Share a few event details and we can begin shaping the right setup for your venue.</p><a class="btn btn-primary" href="contact.html">Get Instant Quote</a></div></section></main>`}
-function premium(){return `<main><section class="page-hero hero-premium"><div class="wrap"><div class="premium-stage" style="background-image:url('${photos.stage}')"><div class="premium-content">${heroMeta('PREMIUM EVENT INFRASTRUCTURE','Large-scale event spaces, engineered to make an impact.','Clear-span hangars, arena stages and adaptable VIP environments for trade expos, concerts, summits and high-attendance gatherings.',[['Discuss a large-scale event','contact.html','btn-primary'],['Open capacity estimator','capacity-calculator.html','btn-ghost']],['Clear-span hangars','Arena rigging','VIP enclosures'])}</div><div class="premium-orb"><img src="${photos.tent}" alt="Illuminated large-scale event pavilion"></div></div></div></section><section class="section"><div class="wrap"><div class="split"><div><div class="eyebrow">THE PREMIUM EDITION</div><h2>More space. More possibility.</h2><p class="lead">A considered approach to large-format event architecture, with structure, access, production zones and guest experience planned as one system.</p><div class="list"><div><span class="check">✦</span><span>Clear-span aluminum hangar concepts</span></div><div><span class="check">✦</span><span>Concert stages and heavy-rigging coordination</span></div><div><span class="check">✦</span><span>VIP enclosures and glass-wall lounge concepts</span></div><div><span class="check">✦</span><span>Rapid-deployment planning and site logistics</span></div></div><a class="btn btn-primary" href="contact.html">Discuss your event</a></div><img src="${photos.tent}" alt="Large clear-span pavilion and event tent lighting"></div></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">SYSTEM COMPARISON</div><h2>Match the structure to the brief.</h2></div><p>Compare core structural formats before choosing enclosure walls, flooring and rigging.</p></div><div class="spec-table"><div class="spec-row spec-head"><span>Format</span><span>Span profile</span><span>Enclosure options</span><span>Best suited for</span></div>${[['German clear-span hangar','Wide pillar-free interior','Thermo-roof, glass panels or hard ABS walls','Trade expos, summits & conventions'],['Pagoda & canopy cluster','Modular linked bays','Draped curtains or clear panoramic sides','Hospitality lounges, dining & registration'],['Arena concert stage','Elevated deck with overhead truss','Weather-shielded roof & acoustic wings','Live performances, rallies & festivals']].map(r=>`<div class="spec-row"><strong>${r[0]}</strong><span>${r[1]}</span><span>${r[2]}</span><span>${r[3]}</span></div>`).join('')}</div></div></section><section class="section band"><div class="wrap band-inner"><div><div class="eyebrow">PLAN WITH CLARITY</div><h2>Start with guest count and venue conditions.</h2><p class="muted">Use the preliminary estimator to explore space, seating, cooling and power considerations.</p></div><a class="btn btn-primary" href="capacity-calculator.html">Open capacity estimator</a></div></section><section class="section"><div class="wrap"><div class="eyebrow">A CONNECTED PRODUCTION PLAN</div><h2>Think beyond the structure.</h2><div class="grid grid-3" style="margin-top:28px">${[['01','Guest journey','Arrival routes, circulation, seating zones and accessible movement.'],['02','Technical production','Stage, rigging, sound, lighting positions and power planning.'],['03','Site operations','Loading access, build sequence, safety review and dismantling.']].map(x=>`<div class="card card-pad"><span class="number">${x[0]}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">SITE SEQUENCING</div><h2>Four coordinated build zones.</h2></div><p>Keeping backstage, audience and hospitality zones separated keeps build schedules predictable.</p></div><div class="zone-strip">${[['01','Load-in & staging','Vehicle marshalling, ballast delivery and structural bay assembly.'],['02','Rigging & truss','Audio arrays, lighting grids and LED backdrop framing.'],['03','Guest hospitality','VIP glass lounges, climate bays and covered entry walkways.'],['04','Strike & clearance','Sequenced teardown, material sorting and venue handover.']].map(z=>`<div class="zone-card"><span class="zone-num">${z[0]}</span><h3>${z[1]}</h3><p>${z[2]}</p></div>`).join('')}</div></div></section></main>`}
-const setupData=[['Traditional tents','Classic covered spaces for community functions and celebrations.',photos.tent,'Celebrations'],['German hangars','Large clear-span concepts for exhibitions, summits and public events.',photos.expo,'Large format'],['Hydraulic stages','Stage platforms and access configurations for performances and ceremonies.',photos.stage,'Production'],['VIP enclosures','Dedicated hospitality and guest spaces with considered finishes.',photos.drape,'Hospitality']];
-const setupMatrix=[['celebrations','Wedding reception canopy','Draped ceiling, chandelier truss & raised carpet deck'],['celebrations','Sangeet & cultural pandal','Perimeter sidewalls, stage platform & warm pin-spotting'],['corporate','Clear-span expo pavilion','Pillar-free floorplate, glass facade & HVAC ducting'],['corporate','Summit & keynote hall','Acoustic wall panels, AV rigging & tiered seating risers'],['live','Concert main stage & FOH','Weather-protected roof, wing towers & barricade line'],['live','Festival hospitality lounge','Elevated VIP deck, shade canopies & service corridor']];
-function setups(){return `<main><section class="page-hero hero-setups"><div class="wrap"><div class="hero-center">${heroMeta('EVENT SETUPS','The right structure for every kind of gathering.','Explore event infrastructure options, from traditional tent systems to large-format hangars and stage environments.',[['Request a setup quote','contact.html','btn-primary']],['Traditional tents','German hangars','Hydraulic stages'])}</div><div class="hero-mosaic"><img src="${photos.tent}" alt="Traditional event tent"><img src="${photos.expo}" alt="German hangar exhibition space"><img src="${photos.stage}" alt="Hydraulic concert stage"></div></div></section><section class="section"><div class="wrap"><div class="grid grid-4">${setupData.map((x,i)=>`<article class="card"><img class="card-img" src="${x[2]}" alt="${x[0]}"><div class="card-pad"><span class="number">0${i+1} / ${x[3].toUpperCase()}</span><h3>${x[0]}</h3><p>${x[1]}</p><p style="margin-top:16px"><a href="contact.html" style="color:var(--gold2)">Enquire about this setup</a></p></div></article>`).join('')}</div><p class="notice">Dimensions, capacity, setup time and inclusions depend on the selected system and site conditions. Confirm these details during the project assessment.</p></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">CONFIGURATIONS BY OCCASION</div><h2>Filter setups by event focus.</h2></div><p>Browse typical structural pairings across celebrations, corporate gatherings and live productions.</p></div><div class="filters" id="setupFilters">${[['all','All setups'],['celebrations','Celebrations'],['corporate','Corporate & expos'],['live','Live events']].map(([k,lbl],i)=>`<button class="filter${i===0?' active':''}" type="button" data-cat="${k}">${lbl}</button>`).join('')}</div><div class="matrix-grid" id="setupMatrix">${setupMatrix.map(([cat,title,spec])=>`<div class="matrix-item" data-cat="${cat}"><span class="number">${cat.toUpperCase()}</span><h3>${title}</h3><p>${spec}</p></div>`).join('')}</div></div></section><section class="section"><div class="wrap finish-split"><div><div class="eyebrow">ENCLOSURES &amp; FINISHES</div><h2>Details that complete the space.</h2><p class="lead">Every structure can be tailored with wall systems, flooring decks and ceiling treatments that match the season and venue.</p><div class="finish-grid">${[['Glass & hard walls','Clean daylight views with enclosed climate control.'],['Draped ceiling linings','Acoustic softening and warm fabric pleats overhead.'],['Modular deck flooring','Level platforms over lawns, sand or uneven paving.'],['Covered service bays','Back-of-house corridors for catering and crew.']].map(([t,d])=>`<div class="finish-tile"><strong>${t}</strong><p>${d}</p></div>`).join('')}</div><div class="actions" style="margin-bottom:0"><a class="btn btn-primary" href="mandaps.html">Explore mandap &amp; decor</a></div></div><div class="finish-media"><img src="${photos.drape}" alt="Draped event interior with warm lighting"></div></div></section></main>`}
-function mandaps(){return `<main><section class="page-hero hero-mandaps"><div class="wrap hero-split-flip"><div class="hero-gallery"><div class="gallery-main"><img src="${photos.mandap}" alt="Ceremonial floral wedding mandap"></div><div class="gallery-sub"><img src="${photos.lighting}" alt="Ambient mandap lighting and decor"></div></div><div>${heroMeta('MANDAP & DECOR','A beautiful centrepiece for the moments that matter.','Explore mandap directions for wedding ceremonies, receptions and cultural celebrations, with styling shaped around your venue and brief.',[['Discuss a mandap design','contact.html','btn-primary'],['View event setups','setups.html','btn-ghost']],['Ceremony styling','Venue-led palette'])}</div></div></section><section class="section"><div class="wrap"><div class="grid grid-3">${[['Floral & garden','Soft floral layers, greenery and an inviting ceremony setting.',photos.mandap],['Temple-inspired','Ornamental forms and traditional detailing for a timeless atmosphere.',photos.drape],['Contemporary luxe','Clean silhouettes, dramatic lighting and refined material combinations.',photos.lighting]].map((x,i)=>`<article class="card"><img class="card-img" src="${x[2]}" alt="${x[0]} mandap inspiration"><div class="card-pad"><span class="number">DESIGN DIRECTION 0${i+1}</span><h3>${x[0]}</h3><p>${x[1]}</p><p style="margin-top:15px"><a href="contact.html" style="color:var(--gold2)">Ask about packages</a></p></div></article>`).join('')}</div></div></section><section class="section"><div class="wrap layers-grid"><div><div class="eyebrow">CEREMONY LAYERS</div><h2>Every visual element in harmony.</h2><p class="lead">From the raised mandap platform to guest sightlines and warm evening lighting, each layer is planned together.</p><div class="layer-tiles">${[['01','Canopy & florals','Balanced overhead framing without blocking guest sightlines.'],['02','Seating & aisle','Clear processional width and comfortable ceremony spacing.'],['03','Ambient lighting','Warm washes, chandeliers and subtle architectural uplights.'],['04','Entrance & backdrop','Welcoming arrival arches and cohesive stage framing.']].map(l=>`<div class="layer-tile"><span class="number">${l[0]}</span><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join('')}</div></div><div class="layer-collage"><img class="collage-top" src="${photos.mandap}" alt="Floral mandap architecture"><img class="collage-bot" src="${photos.drape}" alt="Draped reception decor"></div></div></section><section class="section band"><div class="wrap band-inner"><div><div class="eyebrow">YOUR VENUE, YOUR VISION</div><h2>Bring a reference, a palette or just an idea.</h2><p class="muted">We can begin with the ceremony layout, guest count, venue measurements and the atmosphere you want to create.</p></div><a class="btn btn-primary" href="contact.html">Start a design enquiry</a></div></section></main>`}
-function calculator(){return `<main><section class="page-hero hero-calc"><div class="wrap"><div class="hero-panel"><div>${heroMeta('CAPACITY CALCULATOR','Plan your event space with a practical first estimate.','Enter a few planning details to see an indicative area, seating, cooling and power range. Use this as an early conversation starter, not an engineering approval.',[['Jump to estimator','#estimator','btn-primary'],['Request a site assessment','contact.html','btn-ghost']],['Area & seating','Cooling & power'])}</div><div class="hero-guide"><div class="guide-step"><span>01</span><div><strong>Event category</strong><small>Wedding, exhibition or concert setup</small></div></div><div class="guide-step"><span>02</span><div><strong>Guest count</strong><small>50 to 50,000 attendees</small></div></div><div class="guide-step"><span>03</span><div><strong>Space arrangement</strong><small>Seated, mixed or standing layout</small></div></div></div></div></div></section><section class="section" id="estimator"><div class="wrap calc"><div class="form-card"><h2>Event details</h2><p class="lead">Adjust the inputs to explore a preliminary planning range.</p><div class="field"><label for="kind">Event category</label><select id="kind"><option value="wedding">Wedding / reception</option><option value="expo">Exhibition / summit</option><option value="concert">Concert / public event</option></select></div><div class="field"><label for="guests">Expected guest count</label><input id="guests" type="number" min="50" max="50000" value="800"></div><div class="field"><label for="style">Space arrangement</label><select id="style"><option value="seated">Mostly seated</option><option value="mixed">Mixed seating & standing</option><option value="standing">Mostly standing</option></select></div><button class="btn btn-primary" id="calculate">Update estimate</button></div><div class="result"><div class="eyebrow">PRELIMINARY PLANNING RANGE</div><h2>Indicative event footprint</h2><span class="big" id="area">— m²</span><p id="summary">Based on your selected event type and guest count.</p><div class="result-grid"><div class="result-box"><strong id="seats">—</strong><small>Indicative seats</small></div><div class="result-box"><strong id="cooling">—</strong><small>Cooling discussion range</small></div><div class="result-box"><strong id="power">—</strong><small>Power discussion range</small></div><div class="result-box"><strong id="guestsout">—</strong><small>Guest count</small></div></div><p class="notice" style="color:#b9c1ce">This estimate uses simplified planning assumptions. Final area, cooling and electrical loads require venue data and review by qualified event, structural and electrical professionals.</p></div></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">ARRANGEMENT BENCHMARKS</div><h2>How seating style shifts the footprint.</h2></div><p>Space per guest changes significantly depending on tables, aisles, stage depth and circulation.</p></div><div class="bench-list">${[['Seated dining &amp; ceremony','Highest space per guest','Accounts for round or banquet tables, chair clearance, mandap or stage setback and serving aisles.'],['Mixed lounge &amp; reception','Balanced flow &amp; seating','Combines cocktail clusters and partial seating with open walkways toward stage and buffet points.'],['Standing concert / expo','Compact audience density','Prioritises clear front-of-stage safety zones, wide exit paths and perimeter vendor or AV bays.']].map((b,i)=>`<div class="bench-row"><span class="number">0${i+1}</span><div><h3>${b[0]}</h3><small>${b[1]}</small></div><p>${b[2]}</p></div>`).join('')}</div></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">PLANNING FAQS</div><h2>Common estimator questions.</h2></div><p>Practical notes to keep in mind before scheduling a formal venue measurement.</p></div><div class="faq-list">${[['What extra zones sit outside guest seating?','Stage platforms, catering prep, backstage green rooms, entry foyers and generator bays typically add extra ground footprint beyond guest seating.'],['Why are cooling and power shown as ranges?','Ambient outdoor temperature, sun exposure, wall insulation, lighting rigs and kitchen equipment all shift actual HVAC tonnage and kVA requirements.'],['Does a sloped lawn or courtyard change layout?','Yes. Uneven ground, trees, heritage walls or narrow access gates can determine bay widths and whether modular raised flooring is needed.'],['When should we book a site inspection?','As soon as your venue and tentative guest count are known, so measurements and rigging access can be verified early.']].map(([q,a],i)=>`<details class="faq-item"${i===0?' open':''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section></main>`}
-const mapHubs={
-  delhi:{label:'Delhi NCR & North',coords:'77.05,28.45,77.35,28.75',note:'Site inspections and full hangar, mandap and stage builds across Delhi, Gurugram, Noida and surrounding estates.'},
-  mumbai:{label:'Mumbai & West',coords:'72.75,18.88,73.02,19.22',note:'Coastal weather-conscious pavilions, hotel lawns and exhibition structures across Mumbai, Thane and Pune corridors.'},
-  bengaluru:{label:'Bengaluru & South',coords:'77.48,12.86,77.72,13.08',note:'Tech summits, convention clear-spans and garden wedding canopies across Bengaluru and nearby venues.'},
-  jaipur:{label:'Jaipur & Heritage',coords:'75.70,26.82,75.92,27.00',note:'Non-invasive ballast mandaps and palace courtyard setups tailored for heritage destinations.'},
-  hyderabad:{label:'Hyderabad & Central',coords:'78.34,17.30,78.60,17.52',note:'Large-format exhibition hangars, concert stages and corporate hospitality enclosures.'}
+
+const mapHubs = {
+  delhi: {
+    label: "Delhi NCR & North",
+    coords: "77.05,28.45,77.35,28.75",
+    note: "Site inspections and full hangar, mandap and stage builds across Delhi, Gurugram, Noida and surrounding estates.",
+  },
+  mumbai: {
+    label: "Mumbai & West",
+    coords: "72.75,18.88,73.02,19.22",
+    note: "Coastal weather-conscious pavilions, hotel lawns and exhibition structures across Mumbai, Thane and Pune corridors.",
+  },
+  bengaluru: {
+    label: "Bengaluru & South",
+    coords: "77.48,12.86,77.72,13.08",
+    note: "Tech summits, convention clear-spans and garden wedding canopies across Bengaluru and nearby venues.",
+  },
+  jaipur: {
+    label: "Jaipur & Heritage",
+    coords: "75.70,26.82,75.92,27.00",
+    note: "Non-invasive ballast mandaps and palace courtyard setups tailored for heritage destinations.",
+  },
+  hyderabad: {
+    label: "Hyderabad & Central",
+    coords: "78.34,17.30,78.60,17.52",
+    note: "Large-format exhibition hangars, concert stages and corporate hospitality enclosures.",
+  },
 };
-function contact(){return `<main><section class="page-hero hero-contact"><div class="wrap hero-split"><div>${heroMeta('CONTACT & QUOTATIONS','Tell us what you are planning. We will help shape the setup.','Share the event date, venue and guest count. Our team can use these details to understand the brief and arrange the next conversation.',[['Send your event enquiry','#enquiry','btn-primary']],['Site inspection','Venue layout','Custom quote'])}</div><div class="hero-brief-cards"><div class="brief-card"><strong>Site inspection</strong><p>Check venue access, ground surface, clearances and rigging points before locking the build.</p></div><div class="brief-card"><strong>Project brief</strong><p>Share date, city, guest scale and whether you need mandap, stage, hangar or cooling support.</p></div></div></div></section><section class="section" id="enquiry"><div class="wrap calc"><div><div class="eyebrow">LET'S TALK THROUGH THE DETAILS</div><h2>A clear brief makes a better plan.</h2><p class="lead">Include what you know today. Venue measurements, reference images and a rough schedule can be discussed during the follow-up.</p><div class="list"><div><span class="check">✦</span><span>Event date and location</span></div><div><span class="check">✦</span><span>Guest count and event type</span></div><div><span class="check">✦</span><span>Structure, stage, décor and production needs</span></div><div><span class="check">✦</span><span>Preferred time for a site inspection</span></div></div><div class="card card-pad" id="visit"><h3>Site inspection</h3><p>Request a venue visit to discuss access, ground conditions, dimensions, power availability and setup logistics.</p></div></div><form class="form-card" id="enquiryForm"><h2>Event enquiry</h2><div class="field"><label>Your name</label><input name="name" required placeholder="Full name"></div><div class="field"><label>Email address</label><input type="email" name="email" required placeholder="you@example.com"></div><div class="field"><label>Phone number</label><input name="phone" type="tel" placeholder="Contact number"></div><div class="field"><label>Event type</label><select name="type"><option>Wedding / celebration</option><option>Corporate / exhibition</option><option>Concert / public event</option><option>Other</option></select></div><div class="field"><label>Event date & venue</label><input name="datevenue" placeholder="Date, venue and city"></div><div class="field"><label>Expected guest count</label><input name="guests" type="number" min="1" placeholder="e.g. 800"></div><div class="field"><label>Tell us about the setup</label><textarea name="message" rows="4" placeholder="Tent, mandap, stage, hangar, lighting, cooling..."></textarea></div><button class="btn btn-primary" type="submit">Submit enquiry</button><p class="notice">Demo form: submissions are confirmed in this browser only. Connect a form backend or business email before launch.</p><div id="formmsg" class="notice"></div></form></div></section><section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">HOW WE COORDINATE</div><h2>From enquiry to opening day.</h2></div><p>A clear three-step path from your initial message to on-site build coordination.</p></div><div class="roadmap-grid">${[['01','Initial brief review','We review your event date, city, guest count and preferred structure direction.'],['02','On-site venue survey','Our team checks dimensions, truck access, ground level and power availability.'],['03','Proposal & build plan','Receive a tailored layout scope with setup schedule and dismantling timeline.']].map(r=>`<div class="roadmap-card"><span class="number">${r[0]}</span><h3>${r[1]}</h3><p>${r[2]}</p></div>`).join('')}</div></div></section><section class="section" id="map"><div class="wrap map-grid"><div><div class="eyebrow">SITE VISIT COVERAGE</div><h2>Regional hubs &amp; venue surveys.</h2><p class="lead">Select a regional hub to preview service coverage on the map. Outstation destination inspections are arranged by project schedule.</p><div class="map-hubs" id="mapHubs">${Object.entries(mapHubs).map(([k,v],i)=>`<button class="filter${i===0?' active':''}" type="button" data-hub="${k}">${v.label}</button>`).join('')}</div><div class="card card-pad" style="margin-top:18px"><strong id="hubTitle" style="display:block;color:var(--gold2);font-size:16px;font-weight:400;margin-bottom:6px">${mapHubs.delhi.label}</strong><p id="hubNote">${mapHubs.delhi.note}</p></div></div><div class="map-frame"><iframe id="coverageMap" title="Regional service coverage map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.openstreetmap.org/export/embed.html?bbox=${mapHubs.delhi.coords}&amp;layer=mapnik"></iframe></div></div></section></main>`}
-const content=path==='home-2.html'?premium():path==='setups.html'?setups():path==='mandaps.html'?mandaps():path==='capacity-calculator.html'?calculator():path==='contact.html'?contact():home();
-document.getElementById('app').innerHTML=header()+content+footer();
-const root=document.documentElement;root.dataset.theme=localStorage.getItem('gala-theme')||'light';root.dir=localStorage.getItem('gala-dir')||'ltr';
-document.getElementById('theme').innerHTML=root.dataset.theme==='dark'?icons.moon:icons.sun;document.getElementById('theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('gala-theme',root.dataset.theme);document.getElementById('theme').innerHTML=root.dataset.theme==='dark'?icons.moon:icons.sun};
-document.getElementById('direction').onclick=()=>{root.dir=root.dir==='rtl'?'ltr':'rtl';localStorage.setItem('gala-dir',root.dir)};
-document.getElementById('menu').onclick=()=>document.getElementById('mobile').classList.toggle('open');document.getElementById('year').textContent=new Date().getFullYear();
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
-document.getElementById('newsletter').onsubmit=e=>{e.preventDefault();document.getElementById('newsmsg').textContent='Thanks — your interest has been recorded in this demo.';e.target.reset()};
-const calc=()=>{const n=Math.max(50,Math.min(50000,Number(document.getElementById('guests').value)||50));const kind=document.getElementById('kind').value,style=document.getElementById('style').value;const factor={wedding:1.5,expo:2.1,concert:1.1}[kind]*({seated:1,mixed:.82,standing:.62}[style]);const area=Math.round(n*factor);const seats=style==='standing'?Math.round(n*.08):style==='mixed'?Math.round(n*.62):n;const cool=Math.ceil(area/30)*1.5;const power=Math.ceil(n*({wedding:.12,expo:.18,concert:.22}[kind]));document.getElementById('area').textContent=area.toLocaleString()+' m²';document.getElementById('summary').textContent=`Indicative footprint for ${n.toLocaleString()} guests. Actual space depends on stage, circulation, service and venue constraints.`;document.getElementById('seats').textContent=seats.toLocaleString();document.getElementById('cooling').textContent=`${Math.max(1,Math.round(cool*.8))}–${Math.round(cool*1.2)} TR`;document.getElementById('power').textContent=`${Math.max(1,Math.round(power*.8))}–${Math.round(power*1.2)} kVA`;document.getElementById('guestsout').textContent=n.toLocaleString()};if(document.getElementById('calculate')){document.getElementById('calculate').onclick=calc;calc()}
-if(document.getElementById('enquiryForm'))document.getElementById('enquiryForm').onsubmit=e=>{e.preventDefault();document.getElementById('formmsg').textContent='Thank you. Your enquiry has been captured in this demo. Connect a backend to receive submissions.';e.target.reset()};
-const envPanel=document.getElementById('envPanel');if(envPanel){const renderEnv=k=>{const d=envSpaces[k]||envSpaces.lawns;envPanel.innerHTML=`<div><h3>${d.title}</h3><p class="lead">${d.desc}</p></div><div class="env-items">${d.items.map(([lbl,val])=>`<div class="env-item"><strong>${lbl}</strong><span>${val}</span></div>`).join('')}</div>`};renderEnv('lawns');document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-env]').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderEnv(b.dataset.env)})}
-const filterWrap=document.getElementById('setupFilters');if(filterWrap){filterWrap.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{filterWrap.querySelectorAll('[data-cat]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const c=b.dataset.cat;document.querySelectorAll('#setupMatrix .matrix-item').forEach(el=>{el.style.display=c==='all'||el.dataset.cat===c?'block':'none'})})}
-const backTop=document.getElementById('backTop');if(backTop){const toggleTop=()=>backTop.classList.toggle('show',(window.scrollY||root.scrollTop)>220);window.addEventListener('scroll',toggleTop,{passive:true});toggleTop();backTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'})}
-const hubsWrap=document.getElementById('mapHubs');if(hubsWrap){hubsWrap.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{hubsWrap.querySelectorAll('[data-hub]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const h=mapHubs[b.dataset.hub];document.getElementById('hubTitle').textContent=h.label;document.getElementById('hubNote').textContent=h.note;document.getElementById('coverageMap').src=`https://www.openstreetmap.org/export/embed.html?bbox=${h.coords}&layer=mapnik`})}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.style.display = "none";
+  }, 3200);
+}
+
+// Theme toggle
+const themeBtn = document.getElementById("theme");
+const savedTheme = localStorage.getItem("gala-theme") || "light";
+root.dataset.theme = savedTheme;
+if (themeBtn) {
+  const syncTheme = () => {
+    const isDark = root.dataset.theme === "dark";
+    themeBtn.innerHTML = isDark ? themeIcons.moon : themeIcons.sun;
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+  };
+  syncTheme();
+  themeBtn.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("gala-theme", root.dataset.theme);
+    syncTheme();
+  });
+}
+
+// Text direction toggle (LTR / RTL)
+const dirBtn = document.getElementById("direction");
+const savedDir = localStorage.getItem("gala-dir") || "ltr";
+root.dir = savedDir;
+if (dirBtn) {
+  const syncDir = () => {
+    const isRtl = root.dir === "rtl";
+    dirBtn.textContent = isRtl ? "LTR" : "RTL";
+    dirBtn.setAttribute("aria-pressed", String(isRtl));
+  };
+  syncDir();
+  dirBtn.addEventListener("click", () => {
+    root.dir = root.dir === "rtl" ? "ltr" : "rtl";
+    localStorage.setItem("gala-dir", root.dir);
+    syncDir();
+  });
+}
+
+// Mobile navigation
+const menuBtn = document.getElementById("menu");
+const mobileNav = document.getElementById("mobile");
+if (menuBtn && mobileNav) {
+  const setMenuOpen = (open) => {
+    mobileNav.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+  };
+  menuBtn.addEventListener("click", () => {
+    setMenuOpen(!mobileNav.classList.contains("open"));
+  });
+  mobileNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMenuOpen(false));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && mobileNav.classList.contains("open")) {
+      setMenuOpen(false);
+    }
+  });
+}
+
+// Footer year
+const yearEl = document.getElementById("year");
+if (yearEl) {
+  yearEl.textContent = new Date().getFullYear();
+}
+
+// Demo social links feedback
+document.querySelectorAll(".demo-social").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    toast("Social channels can be linked to your official profiles.");
+  });
+});
+
+// Newsletter form
+const newsletterForm = document.getElementById("newsletter");
+if (newsletterForm) {
+  newsletterForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const newsMsg = document.getElementById("newsmsg");
+    if (newsMsg) {
+      newsMsg.textContent = "Thanks — your interest has been recorded in this demo.";
+    }
+    toast("Subscribed to planning updates (demo).");
+    e.target.reset();
+  });
+}
+
+// Capacity calculator
+const calcBtn = document.getElementById("calculate");
+const guestsInput = document.getElementById("guests");
+const kindInput = document.getElementById("kind");
+const styleInput = document.getElementById("style");
+if (calcBtn && guestsInput && kindInput && styleInput) {
+  const updateEstimate = () => {
+    const n = Math.max(50, Math.min(50000, Number(guestsInput.value) || 50));
+    const kind = kindInput.value;
+    const style = styleInput.value;
+    const factor =
+      { wedding: 1.5, expo: 2.1, concert: 1.1 }[kind] *
+      { seated: 1, mixed: 0.82, standing: 0.62 }[style];
+    const area = Math.round(n * factor);
+    const seats =
+      style === "standing"
+        ? Math.round(n * 0.08)
+        : style === "mixed"
+          ? Math.round(n * 0.62)
+          : n;
+    const cool = Math.ceil(area / 30) * 1.5;
+    const power = Math.ceil(
+      n * { wedding: 0.12, expo: 0.18, concert: 0.22 }[kind],
+    );
+
+    document.getElementById("area").textContent = `${area.toLocaleString()} m²`;
+    document.getElementById("summary").textContent =
+      `Indicative footprint for ${n.toLocaleString()} guests. Actual space depends on stage, circulation, service and venue constraints.`;
+    document.getElementById("seats").textContent = seats.toLocaleString();
+    document.getElementById("cooling").textContent =
+      `${Math.max(1, Math.round(cool * 0.8))}–${Math.round(cool * 1.2)} TR`;
+    document.getElementById("power").textContent =
+      `${Math.max(1, Math.round(power * 0.8))}–${Math.round(power * 1.2)} kVA`;
+    document.getElementById("guestsout").textContent = n.toLocaleString();
+  };
+
+  calcBtn.addEventListener("click", updateEstimate);
+  kindInput.addEventListener("change", updateEstimate);
+  styleInput.addEventListener("change", updateEstimate);
+  guestsInput.addEventListener("input", updateEstimate);
+  updateEstimate();
+}
+
+// Enquiry form
+const enquiryForm = document.getElementById("enquiryForm");
+if (enquiryForm) {
+  enquiryForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const formMsg = document.getElementById("formmsg");
+    if (formMsg) {
+      formMsg.textContent =
+        "Thank you. Your enquiry has been captured in this demo. Connect a backend to receive submissions.";
+    }
+    toast("Enquiry recorded (demo mode).");
+    e.target.reset();
+  });
+}
+
+// Venue environment tabs
+const envPanel = document.getElementById("envPanel");
+const envTabs = document.querySelectorAll("[data-env]");
+if (envPanel && envTabs.length) {
+  const renderEnv = (key) => {
+    const data = envSpaces[key] || envSpaces.lawns;
+    envPanel.innerHTML = `<div><h3>${data.title}</h3><p class="lead">${data.desc}</p></div><div class="env-items">${data.items
+      .map(
+        ([lbl, val]) =>
+          `<div class="env-item"><strong>${lbl}</strong><span>${val}</span></div>`,
+      )
+      .join("")}</div>`;
+  };
+
+  envTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      envTabs.forEach((tab) => {
+        tab.classList.remove("active");
+        tab.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      renderEnv(btn.dataset.env);
+    });
+  });
+}
+
+// Setup category filter
+const filterWrap = document.getElementById("setupFilters");
+if (filterWrap) {
+  const filterBtns = filterWrap.querySelectorAll("[data-cat]");
+  const matrixItems = document.querySelectorAll("#setupMatrix .matrix-item");
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach((item) => {
+        item.classList.remove("active");
+        item.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      const cat = btn.dataset.cat;
+      matrixItems.forEach((el) => {
+        el.style.display = cat === "all" || el.dataset.cat === cat ? "block" : "none";
+      });
+    });
+  });
+}
+
+// Back to top button
+const backTop = document.getElementById("backTop");
+if (backTop) {
+  const toggleTop = () => {
+    backTop.classList.toggle("show", (window.scrollY || root.scrollTop) > 220);
+  };
+  window.addEventListener("scroll", toggleTop, { passive: true });
+  toggleTop();
+  backTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+// Regional coverage map hubs
+const hubsWrap = document.getElementById("mapHubs");
+if (hubsWrap) {
+  const hubBtns = hubsWrap.querySelectorAll("[data-hub]");
+  hubBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      hubBtns.forEach((item) => {
+        item.classList.remove("active");
+        item.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      const hub = mapHubs[btn.dataset.hub];
+      if (!hub) return;
+      document.getElementById("hubTitle").textContent = hub.label;
+      document.getElementById("hubNote").textContent = hub.note;
+      document.getElementById("coverageMap").src =
+        `https://www.openstreetmap.org/export/embed.html?bbox=${hub.coords}&layer=mapnik`;
+    });
+  });
+}
